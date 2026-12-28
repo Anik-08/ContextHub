@@ -233,6 +233,7 @@ function AddRepoPanel({
       const blob = await uploadToBlob(file.name, file, {
         access: "public",
         handleUploadUrl: "/api/upload",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       setBusyMessage("Extracting archive and generating embeddings…");
       await api("/api/code/upload-zip-blob", {

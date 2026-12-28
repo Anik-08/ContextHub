@@ -209,6 +209,7 @@ function UploadCard({
       const blob = await uploadToBlob(file.name, file, {
         access: "public",
         handleUploadUrl: "/api/upload",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       const res = await api<DocumentUploadResponse>("/api/documents/upload-blob", {
         method: "POST",

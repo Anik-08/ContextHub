@@ -24,19 +24,19 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (isTokenRequest) {
     const token = bearerToken(request);
     const secret = process.env.SECRET_KEY;
-    if (!token || !secret) {
+    if (!token) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+    if (!secret) {
       return NextResponse.json(
-        { error: "Not authenticated" },
-        { status: 401 },
+        { error: "Upload auth not configured (missing SECRET_KEY)" },
+        { status: 500 },
       );
     }
     try {
       await jwtVerify(token, encoder.encode(secret), { algorithms: ["HS256"] });
     } catch {
-      return NextResponse.json(
-        { error: "Not authenticated" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
   }
 

@@ -1,3 +1,4 @@
+import logging
 import shutil
 import uuid
 from pathlib import Path
@@ -31,6 +32,7 @@ from app.services.blob_store import download_blob_to
 
 
 router = APIRouter(prefix="/api/code", tags=["Code Intelligence"])
+logger = logging.getLogger("contexthub")
 
 
 @router.post(
@@ -59,10 +61,12 @@ async def ingest_git_repo_endpoint(
             detail=str(e),
         )
     except Exception as e:
+        logger.exception("Failed to extract and index repository '%s'", request.filename)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to clone and index repository: {str(e)}",
+            detail=f"Failed to extract and index repository: {str(e)}",
         )
+
 
     return RepoResponse(
         repo_id=result["repo_id"],

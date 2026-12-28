@@ -1,3 +1,4 @@
+import logging
 import shutil
 import uuid
 from pathlib import Path
@@ -24,6 +25,7 @@ from app.services.blob_store import download_blob_to
 
 
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
+logger = logging.getLogger("contexthub")
 
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
@@ -137,6 +139,7 @@ async def upload_document_from_blob(
             detail=str(e),
         )
     except Exception as e:
+        logger.exception("Failed to process document '%s'", safe_filename)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to process document: {str(e)}",

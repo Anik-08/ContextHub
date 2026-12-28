@@ -10,7 +10,7 @@ def _random_secret() -> str:
 
 
 def _file_storage_dir(name: str) -> str:
-    if os.getenv("VERCEL") == "1":
+    if os.getenv("VERCEL") == "1" or os.getenv("RENDER") == "true":
         return f"/tmp/{name}"
     return f"./{name}"
 

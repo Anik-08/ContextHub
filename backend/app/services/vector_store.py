@@ -22,31 +22,29 @@ def _preflight_chroma_connection() -> None:
 
 
 def get_chroma_client():
+    if settings.database_url.startswith(("postgresql", "postgres")):
+        from app.services.pgvector_store import PgVectorClient
+
+        return PgVectorClient()
+
     import chromadb
     from chromadb.config import Settings as ChromaSettings
+
     kwargs: dict = {"settings": ChromaSettings(anonymized_telemetry=False)}
     if settings.chroma_host:
-        _preflight_chroma_connection()
-        if not settings.chroma_api_key:
-            raise ConnectionError(
-                "CHROMA_API_KEY is not set; Chroma Cloud authentication is required."
-            )
         if "trychroma.com" in settings.chroma_host:
-            return chromadb.CloudClient(
-                tenant=settings.chroma_tenant,
-                database=settings.chroma_database,
-                api_key=settings.chroma_api_key,
-                settings=kwargs["settings"],
-                cloud_host=settings.chroma_host,
-                cloud_port=settings.chroma_port,
-                enable_ssl=settings.chroma_ssl,
+            raise ConnectionError(
+                "Chroma Cloud has been shut down; use a PostgreSQL DATABASE_URL "
+                "with the pgvector extension enabled instead of CHROMA_HOST."
             )
+        _preflight_chroma_connection()
         kwargs.update(
             host=settings.chroma_host,
             port=settings.chroma_port,
             ssl=settings.chroma_ssl,
-            headers={"X-Chroma-Token": settings.chroma_api_key},
         )
+        if settings.chroma_api_key:
+            kwargs["headers"] = {"X-Chroma-Token": settings.chroma_api_key}
         if settings.chroma_tenant:
             kwargs["tenant"] = settings.chroma_tenant
         if settings.chroma_database:

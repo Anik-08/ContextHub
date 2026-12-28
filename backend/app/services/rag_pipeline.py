@@ -47,7 +47,7 @@ def ingest_pdf(file_path: str | Path, filename: str, owner_id: str) -> dict:
     print(f"[Ingest] Generating embeddings for {len(chunks)} chunks...")
     chunk_texts = [chunk["text"] for chunk in chunks]
     embeddings = embed_texts(chunk_texts)
-    print(f"[Ingest] Storing in ChromaDB...")
+    print(f"[Ingest] Storing in vector store...")
     stored_count = add_chunks(chunks, embeddings)
     invalidate_bm25_cache(f"doc:{document_id}")
     invalidate_bm25_cache("doc:all")
@@ -73,11 +73,11 @@ def ingest_pdf(file_path: str | Path, filename: str, owner_id: str) -> dict:
 
 
 def delete_document_from_stores(document_id: str) -> None:
-    print(f"[Delete] Removing ChromaDB chunks for document '{document_id}'...")
+    print(f"[Delete] Removing vector chunks for document '{document_id}'...")
     delete_document_chunks(document_id)
     invalidate_bm25_cache(f"doc:{document_id}")
     invalidate_bm25_cache("doc:all")
-    print(f"[Delete] ChromaDB chunks removed.")
+    print(f"[Delete] Vector chunks removed.")
 
 
 def query_rag(

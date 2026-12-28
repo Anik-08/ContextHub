@@ -23,17 +23,5 @@ services:
         value: "1"
       - key: TOKENIZERS_PARALLELISM
         value: "false"
-      - key: CHROMA_HOST
-        sync: false
-      - key: CHROMA_PORT
-        value: "8000"
-      - key: CHROMA_SSL
-        value: "true"
-      - key: CHROMA_API_KEY
-        sync: false
-      - key: CHROMA_TENANT
-        sync: false
-      - key: CHROMA_DATABASE
-        sync: false
       - key: CORS_ORIGINS
         sync: false

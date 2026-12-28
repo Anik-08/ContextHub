@@ -13,7 +13,7 @@ import {
   Spinner,
   formatDate,
 } from "@/components/ui";
-import { api, apiForm, ApiClientError } from "@/lib/api";
+import { api, apiFormLocal, ApiClientError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { RepoListResponse, RepoRecord, DeleteRepoResponse } from "@/lib/types";
 
@@ -231,7 +231,7 @@ function AddRepoPanel({
     try {
       const form = new FormData();
       form.append("file", file);
-      const blob = await apiForm<{ url: string }>("/api/upload", form, token);
+      const blob = await apiFormLocal<{ url: string }>("/api/upload", form, token);
       setBusyMessage("Extracting archive and generating embeddings…");
       await api("/api/code/upload-zip-blob", {
         method: "POST",

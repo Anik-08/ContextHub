@@ -13,7 +13,7 @@ import {
   formatBytes,
   formatDate,
 } from "@/components/ui";
-import { api, apiForm, ApiClientError } from "@/lib/api";
+import { api, apiFormLocal, ApiClientError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type {
   DocumentListResponse,
@@ -207,7 +207,7 @@ function UploadCard({
     try {
       const form = new FormData();
       form.append("file", file);
-      const blob = await apiForm<{ url: string }>("/api/upload", form, token);
+      const blob = await apiFormLocal<{ url: string }>("/api/upload", form, token);
       const res = await api<DocumentUploadResponse>("/api/documents/upload-blob", {
         method: "POST",
         body: { blob_url: blob.url, filename: file.name },

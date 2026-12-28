@@ -68,6 +68,36 @@ export async function api<T>(
   return (await response.json()) as T;
 }
 
+export async function apiFormLocal<T>(
+  path: string,
+  form: FormData,
+  token?: string | null,
+): Promise<T> {
+  const requestHeaders: Record<string, string> = { Accept: "application/json" };
+  if (token) {
+    requestHeaders["Authorization"] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(path, {
+    method: "POST",
+    headers: requestHeaders,
+    body: form,
+  });
+
+  if (!response.ok) {
+    let detail = `Request failed with status ${response.status}.`;
+    try {
+      const payload = await response.json();
+      if (payload?.error) detail = String(payload.error);
+      else if (payload?.detail) detail = String(payload.detail);
+    } catch {
+    }
+    throw new ApiClientError(response.status, detail);
+  }
+
+  return (await response.json()) as T;
+}
+
 export async function apiForm<T>(
   path: string,
   form: FormData,

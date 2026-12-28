@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlmodel import Session, SQLModel, select
 
 from app.config import settings
-from app.models.db_models import Document, Repository
+from app.models.db_models import Document, Repository, User
 
 
 database_url = settings.database_url

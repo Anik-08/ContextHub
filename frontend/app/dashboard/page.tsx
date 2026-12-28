@@ -13,8 +13,7 @@ import {
   formatBytes,
   formatDate,
 } from "@/components/ui";
-import { upload as uploadToBlob } from "@vercel/blob/client";
-import { api, ApiClientError } from "@/lib/api";
+import { api, apiForm, ApiClientError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type {
   DocumentListResponse,
@@ -206,11 +205,9 @@ function UploadCard({
     setMessage(null);
     setUploading(true);
     try {
-      const blob = await uploadToBlob(file.name, file, {
-        access: "public",
-        handleUploadUrl: "/api/upload",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const form = new FormData();
+      form.append("file", file);
+      const blob = await apiForm<{ url: string }>("/api/upload", form, token);
       const res = await api<DocumentUploadResponse>("/api/documents/upload-blob", {
         method: "POST",
         body: { blob_url: blob.url, filename: file.name },

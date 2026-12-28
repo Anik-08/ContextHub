@@ -13,8 +13,7 @@ import {
   Spinner,
   formatDate,
 } from "@/components/ui";
-import { upload as uploadToBlob } from "@vercel/blob/client";
-import { api, ApiClientError } from "@/lib/api";
+import { api, apiForm, ApiClientError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { RepoListResponse, RepoRecord, DeleteRepoResponse } from "@/lib/types";
 
@@ -230,11 +229,9 @@ function AddRepoPanel({
     setIngesting(true);
     setBusyMessage("Uploading archive…");
     try {
-      const blob = await uploadToBlob(file.name, file, {
-        access: "public",
-        handleUploadUrl: "/api/upload",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const form = new FormData();
+      form.append("file", file);
+      const blob = await apiForm<{ url: string }>("/api/upload", form, token);
       setBusyMessage("Extracting archive and generating embeddings…");
       await api("/api/code/upload-zip-blob", {
         method: "POST",

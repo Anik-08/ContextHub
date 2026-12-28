@@ -20,3 +20,5 @@ contexthub.db
 
 # Hugging Face / sentence-transformers model cache
 .cache/
+
+benchmarks/

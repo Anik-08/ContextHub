@@ -231,7 +231,7 @@ function AddRepoPanel({
     setBusyMessage("Uploading archive…");
     try {
       const blob = await uploadToBlob(file.name, file, {
-        access: "private",
+        access: "public",
         handleUploadUrl: "/api/upload",
       });
       setBusyMessage("Extracting archive and generating embeddings…");

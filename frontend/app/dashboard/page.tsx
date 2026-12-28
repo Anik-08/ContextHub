@@ -207,7 +207,7 @@ function UploadCard({
     setUploading(true);
     try {
       const blob = await uploadToBlob(file.name, file, {
-        access: "private",
+        access: "public",
         handleUploadUrl: "/api/upload",
       });
       const res = await api<DocumentUploadResponse>("/api/documents/upload-blob", {

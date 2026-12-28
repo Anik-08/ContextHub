@@ -3,12 +3,16 @@ from typing import Optional
 from app.services.embedder import embed_query
 from app.services.vector_store import query_chunks, get_collection
 from app.services.code_vector_store import query_code_chunks, get_code_collection
-from app.services.bm25_indexer import get_or_build_bm25_index
+from app.services.bm25_indexer import (
+    get_cached_bm25_index,
+    get_epoch,
+    get_or_build_bm25_index,
+)
 from app.services.reranker import rerank_chunks
 
 
 RRF_K = 60
-CANDIDATE_POOL_SIZE = 20
+CANDIDATE_POOL_SIZE = 10
 
 
 def reciprocal_rank_fusion(
@@ -117,47 +121,51 @@ def retrieve_code_chunks_v4(
 
 
 def _get_document_bm25_results(query: str, document_id: Optional[str], top_k: int) -> list[dict]:
-    collection = get_collection()
-    where = {"document_id": document_id} if document_id else None
-    raw = collection.get(where=where, include=["documents", "metadatas"])
-    if not raw or not raw["documents"]:
-        return []
-
-    chunks = []
-    for doc, meta in zip(raw["documents"], raw["metadatas"]):
-        chunks.append({
-            "text": doc,
-            "page_number": meta.get("page_number", 1),
-            "source": meta.get("source", ""),
-            "document_id": meta.get("document_id", ""),
-            "score": 0.0,
-        })
-
     cache_key = f"doc:{document_id or 'all'}"
-    bm25_index = get_or_build_bm25_index(cache_key, chunks)
+    epoch = get_epoch(cache_key)
+    bm25_index = get_cached_bm25_index(cache_key, epoch)
+    if bm25_index is None:
+        where = {"document_id": document_id} if document_id else None
+        raw = get_collection().get(where=where, include=["documents", "metadatas"])
+        if not raw or not raw["documents"]:
+            return []
+
+        chunks = []
+        for doc, meta in zip(raw["documents"], raw["metadatas"]):
+            chunks.append({
+                "text": doc,
+                "page_number": meta.get("page_number", 1),
+                "source": meta.get("source", ""),
+                "document_id": meta.get("document_id", ""),
+                "score": 0.0,
+            })
+
+        bm25_index = get_or_build_bm25_index(cache_key, chunks, epoch)
     return bm25_index.search(query, top_k=top_k)
 
 
 def _get_code_bm25_results(query: str, repo_id: str, path_filter: Optional[str], top_k: int) -> list[dict]:
-    collection = get_code_collection()
-    raw = collection.get(where={"repo_id": repo_id}, include=["documents", "metadatas"])
-    if not raw or not raw["documents"]:
-        return []
-
-    chunks = []
-    for doc, meta in zip(raw["documents"], raw["metadatas"]):
-        if path_filter and not meta.get("file_path", "").startswith(path_filter):
-            continue
-        chunks.append({
-            "text": doc,
-            "file_path": meta.get("file_path", ""),
-            "start_line": meta.get("start_line", 1),
-            "end_line": meta.get("end_line", 1),
-            "language": meta.get("language", ""),
-            "repo_id": meta.get("repo_id", repo_id),
-            "score": 0.0,
-        })
-
     cache_key = f"repo:{repo_id}"
-    bm25_index = get_or_build_bm25_index(cache_key, chunks)
+    epoch = get_epoch(cache_key)
+    bm25_index = get_cached_bm25_index(cache_key, epoch)
+    if bm25_index is None:
+        raw = get_code_collection().get(where={"repo_id": repo_id}, include=["documents", "metadatas"])
+        if not raw or not raw["documents"]:
+            return []
+
+        chunks = []
+        for doc, meta in zip(raw["documents"], raw["metadatas"]):
+            if path_filter and not meta.get("file_path", "").startswith(path_filter):
+                continue
+            chunks.append({
+                "text": doc,
+                "file_path": meta.get("file_path", ""),
+                "start_line": meta.get("start_line", 1),
+                "end_line": meta.get("end_line", 1),
+                "language": meta.get("language", ""),
+                "repo_id": meta.get("repo_id", repo_id),
+                "score": 0.0,
+            })
+
+        bm25_index = get_or_build_bm25_index(cache_key, chunks, epoch)
     return bm25_index.search(query, top_k=top_k)

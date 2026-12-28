@@ -252,3 +252,27 @@ Interactive Swagger docs are at [`/docs`](http://localhost:8000/docs).
 ## License
 
 See repository for license details.
+
+
+
+
+
+
+
+
+
+You're helping me measure and improve one real performance metric in this project, for my resume.
+
+1. Read the codebase and summarise how it works.
+2. Suggest up to 2 things worth measuring, with the metric and why. Wait for me to pick one.
+3. Write a repeatable benchmark that runs locally with mock or test data. Never load test third-party sites or APIs, and don't touch production.
+4. Run it 3 times on the current code and save the baseline. Record machine, data size and load.
+5. Propose one change to improve it. Wait for my approval, then implement it.
+6. Rerun the same benchmark under the same conditions and check nothing broke.
+7. Show a before/after table and the exact commands to reproduce it.
+8. Write 1-2 resume bullets using only measured numbers, noting it was a local or lab test. If there's no real improvement, say so.
+
+Explain each change simply so I can defend it in an interview.
+
+Project: contexthub
+Focus: p50 and p95 query latency per pipeline step, without lowering Recall@5

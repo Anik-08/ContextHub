@@ -13,6 +13,15 @@ def get_reranker():
             from sentence_transformers import CrossEncoder
             print(f"[Reranker] Loading CrossEncoder model: {RERANKER_MODEL_NAME}...")
             _reranker = CrossEncoder(RERANKER_MODEL_NAME, max_length=512)
+            try:
+                import torch
+
+                _reranker = torch.quantization.quantize_dynamic(
+                    _reranker, {torch.nn.Linear}, dtype=torch.qint8
+                )
+                print("[Reranker] CrossEncoder quantized (qint8).")
+            except Exception as e:
+                print(f"[Reranker] Quantization skipped ({e}); using fp32 model.")
             print("[Reranker] CrossEncoder model loaded successfully.")
         except Exception as e:
             print(f"[Reranker] Warning: Could not load CrossEncoder ({e}). Falling back to Stage 1 ranking.")

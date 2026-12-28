@@ -27,15 +27,26 @@ def get_chroma_client():
     kwargs: dict = {"settings": ChromaSettings(anonymized_telemetry=False)}
     if settings.chroma_host:
         _preflight_chroma_connection()
+        if not settings.chroma_api_key:
+            raise ConnectionError(
+                "CHROMA_API_KEY is not set; Chroma Cloud authentication is required."
+            )
+        if "trychroma.com" in settings.chroma_host:
+            return chromadb.CloudClient(
+                tenant=settings.chroma_tenant,
+                database=settings.chroma_database,
+                api_key=settings.chroma_api_key,
+                settings=kwargs["settings"],
+                cloud_host=settings.chroma_host,
+                cloud_port=settings.chroma_port,
+                enable_ssl=settings.chroma_ssl,
+            )
         kwargs.update(
             host=settings.chroma_host,
             port=settings.chroma_port,
             ssl=settings.chroma_ssl,
+            headers={"X-Chroma-Token": settings.chroma_api_key},
         )
-        if settings.chroma_api_key:
-            kwargs.setdefault("headers", {}).update(
-                {"X-Chroma-Token": settings.chroma_api_key}
-            )
         if settings.chroma_tenant:
             kwargs["tenant"] = settings.chroma_tenant
         if settings.chroma_database:
